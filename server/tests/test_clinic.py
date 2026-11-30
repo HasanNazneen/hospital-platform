@@ -1,7 +1,7 @@
 import pytest
 from clinic.models import Prescription
 from .conftest import future_slot, make_appointment
-
+from accounts.models import User
 pytestmark = pytest.mark.django_db
 
 
@@ -81,3 +81,13 @@ def test_patient_sees_only_own_prescriptions(api, patient1, patient2, doctor):
 def test_unauthenticated_access_blocked(api):
     for url in ("/api/appointments/", "/api/patients/", "/api/prescriptions/"):
         assert api.get(url).status_code == 401
+
+def test_only_admin_can_create_doctor(api, admin, patient1):
+    body = {"email": "newdoc@test.com", "first_name": "New", "last_name": "Doc",
+            "password": "Strong#Pass123"}
+    api.force_authenticate(patient1[0])
+    assert api.post("/api/doctors/", body, format="json").status_code == 403
+    api.force_authenticate(admin)
+    assert api.post("/api/doctors/", body, format="json").status_code == 201
+    assert User.objects.get(email="newdoc@test.com").role == "doctor"
+    assert api.post("/api/doctors/", body, format="json").status_code == 400   # duplicate email

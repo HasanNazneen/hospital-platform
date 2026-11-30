@@ -15,7 +15,8 @@ export default function Layout() {
           <NavLink to="/appointments">Appointments</NavLink>
           <NavLink to="/prescriptions">Prescriptions</NavLink>
           {user.role === "admin" && <NavLink to="/dashboard">Dashboard</NavLink>}
-        </nav>
+        {user.role === "admin" && <NavLink to="/doctors">Doctors</NavLink>}
+          </nav>
         <div className="me">
           <div className="avatar">{initials}</div>
           <div className="me-text"><b>{name}</b><span>{user.role}</span></div>

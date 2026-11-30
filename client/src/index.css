@@ -121,3 +121,13 @@ tr:last-child td { border-bottom: 0; }
   .filters, .row { flex-direction: column; }
   table { display: block; overflow-x: auto; }
 }
+
+.pw { position: relative; }
+.pw input { padding-right: 70px; }
+.pw .pw-toggle,
+.pw .pw-toggle:hover:not(:disabled) {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: auto; margin: 0; padding: 6px 10px;
+  background: none; color: var(--rose-d); font: 600 14px var(--sans);
+}
+.pw .pw-toggle:hover:not(:disabled) { text-decoration: underline; }

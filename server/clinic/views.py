@@ -5,7 +5,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import JSONParser, MultiPartParser, FormParser
 from accounts.models import User
 from accounts.permissions import IsAdminRole
-from accounts.serializers import UserSerializer
+from accounts.serializers import UserSerializer,DoctorCreateSerializer
 from .filters import AppointmentFilter
 from .models import Hospital, Patient, Appointment, Prescription
 from .serializers import (HospitalSerializer, PatientSerializer,
@@ -23,10 +23,21 @@ class HospitalViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Hospital.objects.all()
     serializer_class = HospitalSerializer
 
-class DoctorListView(generics.ListAPIView):
-    queryset = User.objects.filter(role="doctor")
-    serializer_class = UserSerializer
+class DoctorListView(generics.ListCreateAPIView):
+    queryset = User.objects.filter(role="doctor").order_by("id")
     search_fields = ["first_name", "last_name", "email"]
+
+    def get_serializer_class(self):
+        return DoctorCreateSerializer if self.request.method == "POST" else UserSerializer
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAdminRole()]      # only admins can create doctors
+        return super().get_permissions()
+
+    def perform_create(self, serializer):
+        doctor = serializer.save()
+        log.info("Doctor created id=%s by admin=%s", doctor.id, self.request.user.id)
 
 class PatientViewSet(AdminOnlyDelete, viewsets.ModelViewSet):
     serializer_class = PatientSerializer

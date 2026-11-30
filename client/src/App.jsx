@@ -6,6 +6,7 @@ import Register from "./pages/Register";
 import Appointments from "./pages/Appointments";
 import Prescriptions from "./pages/Prescriptions";
 import Dashboard from "./pages/Dashboard";
+import Doctors from "./pages/Doctors";
 
 function Protected({ roles, children }) {
   const { user, loading } = useAuth();
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/prescriptions" element={<Prescriptions />} />
         <Route path="/dashboard" element={<Protected roles={["admin"]}><Dashboard /></Protected>} />
+   <Route path="/doctors" element={<Protected roles={["admin"]}><Doctors /></Protected>} />   
       </Route>
       <Route path="*" element={<Navigate to="/appointments" replace />} />
     </Routes>

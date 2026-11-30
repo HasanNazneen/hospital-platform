@@ -6,6 +6,7 @@ import { z } from "zod";
 import api, { errorMessage } from "../api";
 import { useAuth } from "../AuthContext";
 import AuthShell from "../components/AuthShell";
+import PasswordInput from "../components/PasswordInput";
 const schema = z.object({
   first_name: z.string().min(1, "First name is required"),
   last_name: z.string().optional(),
@@ -37,9 +38,9 @@ export default function Register() {
       <label>First name<input {...register("first_name")} /></label>
       {errors.first_name && <p className="err">{errors.first_name.message}</p>}
       <label>Last name<input {...register("last_name")} /></label>
-      <label>Email<input type="email" {...register("email")} /></label>
+      <label>Email<input type="email" autoComplete="off"  {...register("email")} /></label>
       {errors.email && <p className="err">{errors.email.message}</p>}
-      <label>Password<input type="password" {...register("password")} /></label>
+      <label>Password<PasswordInput registration={register("password")} autoComplete="new-password" /></label>
       {errors.password && <p className="err">{errors.password.message}</p>}
       <button disabled={isSubmitting}>Create account</button>
       <p className="alt">Already registered? <Link to="/login">Log in</Link></p>
